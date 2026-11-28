@@ -46,10 +46,6 @@ export default defineConfig({
 		}),
 		mdx(),
 		sitemap(),
-		// tailwind({
-		//     // Disable the default styles as they are added with the @tailwind; css directives
-		//     applyBaseStyles: false,
-		// }),
 		icon(),
 	],
 	vite: {
