@@ -4,6 +4,8 @@ import Font from "$components/Font.astro";
 import Footer from "$components/Footer.astro";
 import Header from "$components/Header.astro";
 import SEO from "$components/SEO.astro";
+
+import "katex/dist/katex.min.css";
 import "$styles/global.css";
 
 interface Props {
@@ -49,9 +51,3 @@ const { title, description, date, canonicalUrl, image } = Astro.props;
 		<Footer />
 	</body>
 </html>
-
-<script>
-if (document.querySelector(".katex")) {
-	await import("katex/dist/katex.min.css");
-}
-</script>

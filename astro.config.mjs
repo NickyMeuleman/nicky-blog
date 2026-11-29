@@ -1,16 +1,14 @@
 // @ts-check
 
-import { unified } from "@astrojs/markdown-remark";
+import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
-import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
-import rehypeKatex from "rehype-katex";
-import remarkMath from "remark-math";
+import { satteriKatex } from "satteri-katex";
 
 // https://astro.build/config
 export default defineConfig({
@@ -27,27 +25,19 @@ export default defineConfig({
 		},
 	},
 	markdown: {
-		processor: unified({
-			remarkPlugins: [remarkMath],
-			rehypePlugins: [
-				[
-					rehypeKatex,
-					{ strict: false, throwOnError: false, errorColor: "#feb2b2" },
-				],
+		syntaxHighlight: false,
+		// syntax highlighting works with this commented out, but math stops working ofcourse
+		processor: satteri({
+			features: { math: true, rawHtml: true },
+			mdastPlugins: [
+				satteriKatex({
+					strict: false,
+					errorColor: "#feb2b2",
+				}),
 			],
 		}),
 	},
-	integrations: [
-		react(),
-		expressiveCode({
-			themes: ["night-owl"],
-			plugins: [pluginLineNumbers()],
-			defaultProps: { showLineNumbers: false },
-		}),
-		mdx(),
-		sitemap(),
-		icon(),
-	],
+	integrations: [react(), expressiveCode(), mdx(), sitemap(), icon()],
 	vite: {
 		worker: {
 			// allow dynamic import in webworker: https://github.com/vitejs/vite/issues/18585
