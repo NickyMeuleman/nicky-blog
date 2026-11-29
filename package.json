@@ -39,7 +39,6 @@
 		"@tailwindcss/typography": "^0.5.20",
 		"@types/katex": "^0.16.7",
 		"@typescript/typescript6": "^6.0.2",
-		"typescript": "^7.0.2",
-		"vfile": "^6.0.3"
+		"typescript": "^7.0.2"
 	}
 }
