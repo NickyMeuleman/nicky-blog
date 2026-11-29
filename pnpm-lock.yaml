@@ -53,9 +53,6 @@ importers:
       hast-util-select:
         specifier: ^6.0.5
         version: 6.0.5
-      hast-util-to-html:
-        specifier: ^9.0.7
-        version: 9.0.7
       katex:
         specifier: ^0.19.1
         version: 0.19.1

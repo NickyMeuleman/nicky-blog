@@ -30,9 +30,7 @@ import { scrollIfNeeded } from "$/utils";
 document.addEventListener("astro:page-load", () => {
 	const slugEl = document.querySelector<HTMLElement>("[data-slugs]");
 	const slugs = slugEl?.dataset.slugs?.split(",") ?? [];
-	const headings = slugs.map((slug) =>
-		document.querySelector<HTMLElement>(`#${slug}`),
-	);
+	const headings = slugs.map((slug) => document.getElementById(slug));
 	const toc = document.querySelector<HTMLElement>("#toc");
 	const tocLinks = toc?.querySelectorAll("a");
 

@@ -1,6 +1,5 @@
 import { select } from "hast-util-select";
-import { toHtml } from "hast-util-to-html";
-import { htmlToHast } from "satteri";
+import { hastToHtml, htmlToHast } from "satteri";
 import { CONTINUE, SKIP, visit } from "unist-util-visit";
 
 interface Panel {
@@ -94,6 +93,6 @@ export const processPanels = (html: string, index: number) => {
 		/** Data for each tab panel. */
 		panels,
 		/** Processed HTML for the tab panels. */
-		html: toHtml(tree),
+		html: hastToHtml(tree),
 	};
 };
