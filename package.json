@@ -29,7 +29,7 @@
 		"react": "^18.3.1",
 		"react-dom": "^18.3.1",
 		"rehype": "^13.0.2",
-		"satteri-katex": "^0.3.0",
+		"satteri": "^0.11.7",
 		"sharp": "^0.35.5",
 		"tailwindcss": "^4.3.5",
 		"unist-util-visit": "^5.0.0"

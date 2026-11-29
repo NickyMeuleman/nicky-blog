@@ -8,7 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
-import { satteriKatex } from "satteri-katex";
+import { katexMath } from "$utils/katex-math.ts";
 
 // https://astro.build/config
 export default defineConfig({
@@ -28,13 +28,10 @@ export default defineConfig({
 		syntaxHighlight: false,
 		// syntax highlighting works with this commented out, but math stops working ofcourse
 		processor: satteri({
-			features: { math: true, rawHtml: true },
-			mdastPlugins: [
-				satteriKatex({
-					strict: false,
-					errorColor: "#feb2b2",
-				}),
-			],
+			features: { math: true },
+			// satteri-katex causes syntax highlighting to stop working as it requires features: { rawHtml: true }
+			// so I went Thanos-mode and did it myself
+			mdastPlugins: [katexMath],
 		}),
 	},
 	integrations: [react(), expressiveCode(), mdx(), sitemap(), icon()],
