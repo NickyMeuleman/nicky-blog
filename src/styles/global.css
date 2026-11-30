@@ -35,18 +35,6 @@
 	}
 }
 
-/* no! bad! don't do things */
-/* .prose { */
-/* 	--tw-prose-code: inherit; */
-/* 	--tw-prose-quotes: inherit; */
-/* 	--tw-prose-bold: inherit; */
-/**/
-/* 	code::before, */
-/* 	code::after { */
-/* 		content: none; */
-/* 	} */
-/* } */
-
 @utility code {
 	font-size: 0.85em;
 	overflow-wrap: break-word;
