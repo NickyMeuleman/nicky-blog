@@ -41,9 +41,6 @@ importers:
       astro-expressive-code:
         specifier: ^0.44.4
         version: 0.44.4(astro@7.4.13(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
-      astro-font:
-        specifier: ^0.1.81
-        version: 0.1.81
       astro-icon:
         specifier: ^1.2.0
         version: 1.2.0
@@ -1246,9 +1243,6 @@ packages:
     resolution: {integrity: sha512-TxdQ/E1xP7P6gq9Z5XHuLNpWzgOP2xz7aKyW3w2FDkIOkXbcyXh/C7of7E+NYIX3Ws2Oq+Aaliuwy/ewavH+UQ==}
     peerDependencies:
       astro: ^4.0.0-beta || ^5.0.0-beta || ^3.3.0 || ^6.0.0-beta || ^7.0.0
-
-  astro-font@0.1.81:
-    resolution: {integrity: sha512-rbrv/+ZSYdgyjBlhkAqfCjMxqqo6iEwnSo/rAdDt/POILsF0ChxMFhefIIzKEukrRGtVjEj1lrLRYk+AdV9scQ==}
 
   astro-icon@1.2.0:
     resolution: {integrity: sha512-0848V2WZuTPhqGSqLeZimLJZ5wmamMtWYzvA2kvg8s2DrUPZ3/nrTcHJWN0eJHt62jy7uvNxgTNiUJGIr7JNxg==}
@@ -3476,8 +3470,6 @@ snapshots:
       astro: 7.4.13(@astrojs/markdown-remark@7.3.10(supports-color@7.2.0))(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
       rehype-expressive-code: 0.44.4
       url-extras: 0.1.0
-
-  astro-font@0.1.81: {}
 
   astro-icon@1.2.0:
     dependencies:

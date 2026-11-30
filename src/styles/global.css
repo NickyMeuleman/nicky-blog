@@ -2,7 +2,8 @@
 @plugin "@tailwindcss/typography";
 
 @theme static {
-	--font-sans: "SourceSans3", var(--font-sans-fallback, sans-serif);
+	--font-sans: var(--astro-font-sans);
+	--font-mono: var(--astro-font-mono);
 
 	--color-text: #f6f6f6;
 	--color-mutedText: #dfe5f3;

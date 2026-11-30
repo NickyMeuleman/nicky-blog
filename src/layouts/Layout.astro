@@ -1,6 +1,6 @@
 ---
+import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
-import Font from "$components/Font.astro";
 import Footer from "$components/Footer.astro";
 import Header from "$components/Header.astro";
 import SEO from "$components/SEO.astro";
@@ -37,7 +37,8 @@ const { title, description, date, canonicalUrl, image } = Astro.props;
 			canonicalUrl={canonicalUrl ?? undefined}
 			date={date ?? undefined}
 		/>
-		<Font />
+		<Font cssVariable="--astro-font-sans" preload />
+		<Font cssVariable="--astro-font-mono" />
 		<ClientRouter />
 	</head>
 	<!-- using the 4rem spacing as columns instead of gap-16 intentionally -->

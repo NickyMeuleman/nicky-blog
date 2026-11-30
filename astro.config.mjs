@@ -5,7 +5,7 @@ import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
 import { katexMath } from "$utils/katex-math.ts";
@@ -16,6 +16,22 @@ export default defineConfig({
 	redirects: {
 		"/garden/[slug]": "/blog/[slug]",
 	},
+	fonts: [
+		{
+			name: "Source Sans 3",
+			cssVariable: "--astro-font-sans",
+			provider: fontProviders.google(),
+			weights: ["200 900"],
+			fallbacks: ["system-ui", "sans-serif"],
+		},
+		{
+			name: "JetBrains Mono",
+			cssVariable: "--astro-font-mono",
+			provider: fontProviders.google(),
+			weights: [400, 700],
+			fallbacks: ["ui-monospace", "monospace"],
+		},
+	],
 	image: {
 		service: {
 			entrypoint: "astro/assets/services/sharp",
