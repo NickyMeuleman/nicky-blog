@@ -1,5 +1,6 @@
 ---
-import { Icon } from "astro-icon/components";
+import GitHubIcon from "$icons/github.svg";
+import TwitterIcon from "$icons/twitter.svg";
 ---
 
 <footer
@@ -31,11 +32,13 @@ import { Icon } from "astro-icon/components";
 	<nav
 		class="col-start-2 col-end-auto row-start-1 row-end-2 flex gap-8 justify-self-end md:col-start-4"
 	>
-		<a href="https://twitter.com/NMeuleman" aria-label="Twitter">
-			<Icon name="twitter" class="size-6 hover:text-mutedPrimary" />
+		<a href="https://twitter.com/NMeuleman">
+			<span class="sr-only">Twitter</span>
+			<TwitterIcon class="size-6 hover:text-mutedPrimary" aria-hidden="true" />
 		</a>
-		<a href="https://github.com/NickyMeuleman" aria-label="GitHub">
-			<Icon name="lucide:github" class="size-6 hover:text-mutedPrimary" />
+		<a href="https://github.com/NickyMeuleman">
+			<span class="sr-only">GitHub</span>
+			<GitHubIcon class="size-6 hover:text-mutedPrimary" aria-hidden="true" />
 		</a>
 	</nav>
 </footer>

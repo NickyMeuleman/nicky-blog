@@ -7,7 +7,6 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
-import icon from "astro-icon";
 import { katexMath } from "$utils/katex-math.ts";
 
 // https://astro.build/config
@@ -50,7 +49,7 @@ export default defineConfig({
 			mdastPlugins: [katexMath],
 		}),
 	},
-	integrations: [react(), expressiveCode(), mdx(), sitemap(), icon()],
+	integrations: [react(), expressiveCode(), mdx(), sitemap()],
 	vite: {
 		worker: {
 			// allow dynamic import in webworker: https://github.com/vitejs/vite/issues/18585
