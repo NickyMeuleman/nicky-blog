@@ -2,8 +2,8 @@
 import { Tweet as TweetEmbed } from "astro-embed";
 
 interface Props {
-  url: string;
-  theme: "light" | "dark" | undefined;
+	url: string;
+	theme?: "light" | "dark";
 }
 
 const { url, theme = "dark" } = Astro.props;
