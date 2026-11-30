@@ -1,17 +1,24 @@
 ---
 import katex from "katex";
-import "katex/dist/katex.min.css";
+
+// imported in layout.astro
+// import "katex/dist/katex.min.css";
 
 interface Props {
-  math: string;
-  title: string | undefined;
+	math: string;
+	title?: string;
 }
 
 const { math, title } = Astro.props;
-const html = katex.renderToString(math, { throwOnError: false });
+const html = katex.renderToString(math, {
+	displayMode: true,
+	strict: false,
+	throwOnError: false,
+	errorColor: "#feb2b2",
+});
 ---
 
 <div class="text-center">
-  {title && <p>{title}</p>}
-  <Fragment set:html={html} />
+	{title && <p>{title}</p>}
+	<Fragment set:html={html} />
 </div>

@@ -2,70 +2,68 @@
 import { generateSocialImage } from "$utils/og-image";
 
 interface Props {
-  image?: string;
-  title?: string;
-  description?: string;
-  canonicalUrl?: string;
-  date?: Date;
+	image?: string;
+	title?: string;
+	description?: string;
+	canonicalUrl?: string;
+	date?: Date;
 }
 
 const titleSuffix = "Nicky Meuleman";
 const {
-  image,
-  title = titleSuffix,
-  description = "Personal website. It's a blog, and more!",
-  canonicalUrl,
-  date,
+	image,
+	title = titleSuffix,
+	description = "Personal website. It's a blog, and more!",
+	canonicalUrl,
+	date,
 } = Astro.props;
 let url = Astro.url.toString();
 
 let metaImage = null;
 if (date) {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  //@ts-ignore
-  metaImage = generateSocialImage({
-    title,
-    date: date
-      .toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-      .toUpperCase(),
-    dateColor: "99A8CF",
-    dateExtraConfig: "letter_spacing_2",
-    author: "Nicky Meuleman",
-    twitter: "@NMeuleman",
-    titleFontSize: 64,
-    dateFontSize: 36,
-    authorFontSize: 36,
-    twitterFontSize: 36,
-  });
+	metaImage = generateSocialImage({
+		title,
+		date: date
+			.toLocaleDateString("en-US", {
+				year: "numeric",
+				month: "long",
+				day: "numeric",
+			})
+			.toUpperCase(),
+		dateColor: "99A8CF",
+		dateExtraConfig: "letter_spacing_2",
+		author: "Nicky Meuleman",
+		twitter: "@NMeuleman",
+		titleFontSize: 64,
+		dateFontSize: 36,
+		authorFontSize: 36,
+		twitterFontSize: 36,
+	});
 } else if (image) {
-  metaImage = image;
+	metaImage = image;
 }
 if (url.endsWith("/")) {
-  // if url ends in "/", remove it
-  url = url.slice(0, -1);
+	// if url ends in "/", remove it
+	url = url.slice(0, -1);
 }
 
 const formattedTitle = title ? `${title} | ${titleSuffix}` : titleSuffix;
 ---
 
 <title>{formattedTitle}</title>
-<meta name="description" content={description} />
+<meta name="description" content={description}>
 {metaImage && <meta name="image" content={metaImage} />}
 {metaImage && <meta property="og:image" content={metaImage} />}
-<meta property="og:title" content={title} />
-<meta property="og:url" content={url} />
-<meta property="og:description" content={description} />
+<meta property="og:title" content={title}>
+<meta property="og:url" content={url}>
+<meta property="og:description" content={description}>
 {metaImage && <meta property="og:image" content={metaImage} />}
-<meta property="og:type" content="website" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={title} />
-<meta name="twitter:url" content={url} />
-<meta name="twitter:description" content={description} />
-<meta name="twitter:domain" content={import.meta.env.SITE} />
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={title}>
+<meta name="twitter:url" content={url}>
+<meta name="twitter:description" content={description}>
+<meta name="twitter:domain" content={import.meta.env.SITE}>
 {metaImage && <meta name="twitter:image" content={metaImage} />}
-<meta name="twitter:creator" content="@NMeuleman" />
+<meta name="twitter:creator" content="@NMeuleman">
 {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
