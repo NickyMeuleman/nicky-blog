@@ -8,7 +8,7 @@ interface Props {
 
 export const getStaticPaths = (() => {
 	// years can not be a variable
-	return [2020, 2021, 2022, 2023, 2024, 2025].map((year) => ({
+	return [2020, 2021, 2022, 2023, 2024, 2025, 2026].map((year) => ({
 		params: { year: year.toString() },
 	}));
 }) satisfies GetStaticPaths;
@@ -16,7 +16,7 @@ export const getStaticPaths = (() => {
 const { year } = Astro.params;
 // TODO: figure out how to make dynamic images work so they don't have to be in public/ but can be in src/assets/
 // https://docs.astro.build/en/recipes/dynamically-importing-images/
-const images = [2020, 2021, 2022, 2023, 2024, 2025].reduce<
+const images = [2020, 2021, 2022, 2023, 2024, 2025, 2026].reduce<
 	Record<string, string>
 >((acc, year) => {
 	acc[year] = new URL(`aoc${year}-solver-og.png`, Astro.site).href;
