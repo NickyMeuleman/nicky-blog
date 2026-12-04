@@ -103,7 +103,7 @@ Rotating those offsets 90 degrees gives the new offsets I add to `corner1` and `
 I use a small `is_tree` helper that checks if a point is within bounds before checking if it is a tree.
 </Aside>
 
-```rust title=day_02.rs
+```rust title=day_03.rs
 pub fn part_2(input: &str) -> usize {
     let grid: Vec<Vec<char>> = input.lines().map(|line| line.chars().collect()).collect();
     let rows = grid.len() as i32;
@@ -150,8 +150,8 @@ pub fn part_2(input: &str) -> usize {
 
 ### Make it faster
 
-The nested loops scan every single cell in the grid—even the empty `.` spaces.
-If the forest is mostly empty, we waste a lot of time skipping non-trees.
+The nested loops scan every single cell in the grid, even the empty spaces.
+If the forest is mostly empty, that wastes a lot of time.
 
 Instead, we can collect all tree coordinates into a `Vec` up front, and only loop over pairs of actual trees.
 
@@ -159,7 +159,7 @@ Instead, we can collect all tree coordinates into a `Vec` up front, and only loo
 - Because we collect trees row-by-row from left to right, `trees` is already sorted by row, then column.
 - Time complexity drops from $O(N^2)$ (all cells) to $O(T^2)$ (just the trees).
 
-```rust
+```rust title=day_03.rs
 pub fn part_2(input: &str) -> usize {
     let grid: Vec<&[u8]> = input.lines().map(str::as_bytes).collect();
     let rows = grid.len() as i32;
