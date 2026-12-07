@@ -1,0 +1,398 @@
+---
+title: "Advent of Code 2026 Day 6"
+date: 2026-12-06
+tags: ["Advent of Code", "Rust"]
+series: "Advent of Code 2026"
+section: "garden"
+---
+
+## Day 6: Obscured Airfield
+
+https://adventofcode.com/2026/day/6
+
+<Aside>
+  TL;DR: [my solution in
+  Rust](https://github.com/NickyMeuleman/scrapyard/blob/main/advent_of_code/2026/solutions/src/day_06.rs)
+</Aside>
+
+CHOO, CHOO!
+The train rolls to a stop at an airfield.
+
+The elves are installing new lights.
+The lights form a big square grid, and each light is wired to the lights directly above, below, left and right of it.
+The system arrives completely tangled, and the elves can't untangle it.
+
+Today's input is a description of which lights are connected to which other lights.
+
+An example input looks like this:
+
+```txt title=input.txt
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3
+```
+
+Each line is the ID of a light, a dash, and a comma-separated list of lights it is connected to.
+Connections work both ways, so `1-2` means the same thing as `2-1`.
+
+Untangled, that's this grid:
+
+```txt
+4--9--2
+|  |  |
+1--6--5
+|  |  |
+3--8--7
+```
+
+## Parsing
+
+Into a map you go!
+Keys are IDs, and values are their connections.
+
+```rust title=day_06.rs
+use std::collections::{HashMap, HashSet};
+
+type Graph = HashMap<i32, HashSet<i32>>;
+
+fn parse(input: &str) -> Graph {
+    let mut graph = Graph::new();
+    for line in input.lines() {
+        let (from, to) = line.split_once("-").unwrap();
+        let from = from.parse().unwrap();
+        for id in to.split(",").map(|s| s.parse().unwrap()) {
+            graph.entry(from).or_default().insert(id);
+            graph.entry(id).or_default().insert(from);
+        }
+    }
+    graph
+}
+```
+
+
+## Part 1
+
+The question asks for the ID of the light in the middle of the grid.
+
+- a corner light has 2 wires
+- a light on an edge has 3 wires
+- a light in the interior has 4 wires
+
+So every light with fewer than 4 wires is on the outer layer of the grid.
+I peel that layer off.
+Again, and again, until only the middle light is left.
+
+<Aside variant="info">
+The grid has an odd side length, so one light is left at the end: the middle one.
+</Aside>
+
+```rust title=day_06.rs
+pub fn part_1(input: &str) -> i32 {
+    let mut graph = parse(input);
+
+    while graph.len() > 1 {
+        let border: Vec<_> = graph
+            .iter()
+            .filter(|(_, neighbours)| neighbours.len() < 4)
+            .map(|(&id, _)| id)
+            .collect();
+
+        if border.is_empty() {
+            break;
+        }
+
+        for id in &border {
+            graph.remove(id);
+        }
+
+        for neighbours in graph.values_mut() {
+            neighbours.retain(|id| !border.contains(id));
+        }
+    }
+
+    *graph.keys().next().expect("expected a center light")
+}
+```
+
+## Part 2
+
+Great! The grid is untangled.
+Now it's time to figure out which way it should face.
+
+The manual the elves gave you mentions where three lights go:
+
+- light `1` goes at `47,30`
+- light `2` goes at `29,59`
+- light `3` goes at `56,35`
+
+The question asks for the coordinates of light with ID `2026` once the grid is oriented correctly.
+
+I split this into two problems:
+
+1. Give every light a position, in an arbitrary orientation.
+1. Find the rotation and/or flip that puts the three lights where the manual wants them.
+
+### Helpers
+
+#### Giving every light a position
+
+I use `(row, col)` positions, where `row` grows going down and `col` grows going right.
+
+The only lights with exactly 2 wires are the corners, so I pick one and place it at `(0, 0)`.
+
+For the top row, I walk along the border.
+The next light is a neighbour I haven't placed yet that has at most 3 wires.
+At the very first step there are two candidates, one along each edge leaving the corner.
+
+I take either one.
+That is fine, because I fix the orientation in the next step anyway.
+After that there is only ever one candidate.
+
+Every other row follows from the row above it.
+I loop over the previous row from left to right (`zip(0..)` gives me the column number).
+For each light, I place the one below it into the grid.
+
+```rust title=day_06.rs
+type Point = (i64, i64);
+
+/// Give every light a position.
+/// The orientation is arbitrary (we may walk the first edge in either direction)
+fn build_grid(graph: &Graph) -> HashMap<i32, Point> {
+    let size = graph.len().isqrt() as i64;
+    let corner = *graph
+        .iter()
+        .find(|(_, n)| n.len() == 2)
+        .expect("expected a corner")
+        .0;
+
+    let mut grid = HashMap::from([(corner, (0, 0))]);
+    let mut last_row = vec![corner];
+
+    // Top row: walk along the border
+    for col in 1..size {
+        let prev = last_row[last_row.len() - 1];
+        let next = *graph[&prev]
+            .iter()
+            .find(|id| !grid.contains_key(id) && graph[id].len() <= 3)
+            .expect("expected a border light");
+        grid.insert(next, (0, col));
+        last_row.push(next);
+    }
+
+    // Every other row: the light below `above` is its only unplaced neighbour.
+    for row in 1..size {
+        last_row = last_row
+            .iter()
+            .zip(0..)
+            .map(|(above, col)| {
+                let below = *graph[above]
+                    .iter()
+                    .find(|id| !grid.contains_key(id))
+                    .expect("expected a light below");
+                grid.insert(below, (row, col));
+                below
+            })
+            .collect();
+    }
+
+    grid
+}
+```
+
+#### Flipping and rotating
+
+The light-grid is a square.
+A square can be placed in only 8 ways: 4 rotations, each either mirrored or not.
+I try all 8 and keep the one that works.
+
+Those 8 can be written as three yes/no choices:
+
+1. swap the two numbers
+1. negate the first number
+1. negate the second number
+
+```rust title=day_06.rs
+/// The 8 ways to rotate/flip a square, as three boolean choices.
+fn orient((row, col): Point, variant: u8) -> Point {
+    let swap_axes = variant & 1 != 0;
+    let flip_first = variant & 2 != 0;
+    let flip_second = variant & 4 != 0;
+
+    let (first, second) = if swap_axes { (col, row) } else { (row, col) };
+    (
+        if flip_first { -first } else { first },
+        if flip_second { -second } else { second },
+    )
+}
+```
+
+### Putting it together
+
+Orienting decides which way the grid faces, but not where it sits.
+After orienting, I slide the whole grid so that light `1` lands exactly on the first anchor coordinate.
+Then I check whether lights `2` and `3` also land where the manual wants them.
+
+Three lights that aren't in a straight line only fit one orientation, so the first variant that fits is the right one.
+I then ask where light `2026` ended up.
+
+```rust title=day_06.rs
+const ANCHORS: [(i32, Point); 3] = [(1, (47, 30)), (2, (29, 59)), (3, (56, 35))];
+
+pub fn part_2(input: &str) -> String {
+    let graph = parse(input);
+    let grid = build_grid(&graph);
+    let (target_id, (target_row, target_col)) = ANCHORS[0];
+
+    for variant in 0..8 {
+        // Orient, then slide so the first anchor lands exactly on its target.
+        let (row, col) = orient(grid[&target_id], variant);
+        let (d_row, d_col) = (target_row - row, target_col - col);
+
+        let place = |id: i32| {
+            let (row, col) = orient(grid[&id], variant);
+            (row + d_row, col + d_col)
+        };
+
+        if ANCHORS.iter().all(|&(id, target)| place(id) == target) {
+            let (row, col) = place(2026);
+            return format!("{row},{col}");
+        }
+    }
+
+    panic!("no orientation matches the anchors");
+}
+```
+
+## Final code
+
+```rust title=day_06.rs showLineNumbers
+use std::collections::{HashMap, HashSet};
+
+type Graph = HashMap<i32, HashSet<i32>>;
+type Point = (i64, i64);
+
+fn parse(input: &str) -> Graph {
+    let mut graph = Graph::new();
+    for line in input.lines() {
+        let (from, to) = line.split_once("-").unwrap();
+        let from = from.parse().unwrap();
+        for id in to.split(",").map(|s| s.parse().unwrap()) {
+            graph.entry(from).or_default().insert(id);
+            graph.entry(id).or_default().insert(from);
+        }
+    }
+    graph
+}
+
+pub fn part_1(input: &str) -> i32 {
+    let mut graph = parse(input);
+
+    while graph.len() > 1 {
+        let border: Vec<_> = graph
+            .iter()
+            .filter(|(_, neighbours)| neighbours.len() < 4)
+            .map(|(&id, _)| id)
+            .collect();
+
+        if border.is_empty() {
+            break;
+        }
+
+        for id in &border {
+            graph.remove(id);
+        }
+
+        for neighbours in graph.values_mut() {
+            neighbours.retain(|id| !border.contains(id));
+        }
+    }
+
+    *graph.keys().next().expect("expected a center light")
+}
+
+/// Give every light a position.
+/// The orientation is arbitrary (we may walk the first edge in either direction)
+fn build_grid(graph: &Graph) -> HashMap<i32, Point> {
+    let size = graph.len().isqrt() as i64;
+    let corner = *graph
+        .iter()
+        .find(|(_, n)| n.len() == 2)
+        .expect("expected a corner")
+        .0;
+
+    let mut grid = HashMap::from([(corner, (0, 0))]);
+    let mut last_row = vec![corner];
+
+    // Top row: walk along the border
+    for col in 1..size {
+        let prev = last_row[last_row.len() - 1];
+        let next = *graph[&prev]
+            .iter()
+            .find(|id| !grid.contains_key(id) && graph[id].len() <= 3)
+            .expect("expected a border light");
+        grid.insert(next, (0, col));
+        last_row.push(next);
+    }
+
+    // Every other row: the light below `above` is its only unplaced neighbour.
+    for row in 1..size {
+        last_row = last_row
+            .iter()
+            .zip(0..)
+            .map(|(above, col)| {
+                let below = *graph[above]
+                    .iter()
+                    .find(|id| !grid.contains_key(id))
+                    .expect("expected a light below");
+                grid.insert(below, (row, col));
+                below
+            })
+            .collect();
+    }
+
+    grid
+}
+
+/// The 8 ways to rotate/flip a square, as three boolean choices.
+fn orient((row, col): Point, variant: u8) -> Point {
+    let swap_axes = variant & 1 != 0;
+    let flip_first = variant & 2 != 0;
+    let flip_second = variant & 4 != 0;
+
+    let (first, second) = if swap_axes { (col, row) } else { (row, col) };
+    (
+        if flip_first { -first } else { first },
+        if flip_second { -second } else { second },
+    )
+}
+
+const ANCHORS: [(i32, Point); 3] = [(1, (47, 30)), (2, (29, 59)), (3, (56, 35))];
+
+pub fn part_2(input: &str) -> String {
+    let graph = parse(input);
+    let grid = build_grid(&graph);
+    let (target_id, (target_row, target_col)) = ANCHORS[0];
+
+    for variant in 0..8 {
+        // Orient, then slide so the first anchor lands exactly on its target.
+        let (row, col) = orient(grid[&target_id], variant);
+        let (d_row, d_col) = (target_row - row, target_col - col);
+
+        let place = |id: i32| {
+            let (row, col) = orient(grid[&id], variant);
+            (row + d_row, col + d_col)
+        };
+
+        if ANCHORS.iter().all(|&(id, target)| place(id) == target) {
+            let (row, col) = place(2026);
+            return format!("{row},{col}");
+        }
+    }
+
+    panic!("no orientation matches the anchors");
+}
+```
